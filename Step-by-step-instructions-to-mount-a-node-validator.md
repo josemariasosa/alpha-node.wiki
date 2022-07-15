@@ -19,7 +19,7 @@ I selected the most popular, CLOUD VPS M, and I paid for 3 months in advance a t
 Ubuntu 20
 ```
 
-# 2. Setting up a User
+## 2. Setting up a User
 
 In order to login to a remote server for the first time I used `ssh`:
 
@@ -47,5 +47,114 @@ Before moving forward, I recommend to update the user's `~/.bashrc` file to pers
 ![image](https://user-images.githubusercontent.com/39598219/179275077-71162d00-3044-451a-bd71-9b97df894788.png)
 
 If you want to see my configurations check my [**bash profile**](https://github.com/josemariasosa/jomtools/blob/master/bash/template/bash_profile_with_git.sh).
+
+## 3. Installing dependencies
+
+For based Debian OS like Ubuntu, update the machine using:
+
+```sh
+sudo apt update && sudo apt upgrade -y
+```
+
+Then, install **Node JS** and the **Near CLI**.
+
+```sh
+curl -sL https://deb.nodesource.com/setup_18.x | sudo -E bash -  
+sudo apt install build-essential nodejs
+PATH="$PATH"
+
+sudo npm install -g near-cli
+```
+
+Check that everything was correctly installed checking the versions of the programs.
+
+```sh
+node -v
+
+npm -v
+
+near --version
+```
+
+Since the `alpha` user will always work with the **Shardnet** environment, it is a good idea to store the variable in the `~/.bashrc` file. To to that, run the following command:
+
+```sh
+echo 'export NEAR_ENV=shardnet' >> ~/.bashrc
+```
+
+Let's move on with the dependencies. We'll need to install some developer tools, and python3.
+
+```sh
+sudo apt install -y git binutils-dev libcurl4-openssl-dev zlib1g-dev libdw-dev libiberty-dev cmake gcc g++ python docker.io protobuf-compiler libssl-dev pkg-config clang llvm cargo
+
+sudo apt install python3-pip
+
+USER_BASE_BIN=$(python3 -m site --user-base)/bin
+export PATH="$USER_BASE_BIN:$PATH"
+
+sudo apt install clang build-essential make
+```
+
+Finally, we'll need **Rust** to compile the Near Node.
+
+```sh
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+```
+
+## 4. Build and run the Near Node
+
+Clone the [**neardcore** repository](https://github.com/near/nearcore).
+
+```sh
+git clone https://github.com/near/nearcore
+cd nearcore
+git fetch
+```
+
+Make sure you're in the `master` branch, and pull the latest changes.
+
+```sh
+git checkout master
+
+git pull origin master
+```
+
+Compile the **neard** binary:
+
+```sh
+cargo build -p neard --release --features shardnet
+```
+
+The binary path is `target/release/neard`.
+
+Download the genesis and update the config file:
+
+```sh
+./target/release/neard --home ~/.near init --chain-id shardnet --download-genesis
+
+rm ~/.near/config.json
+wget -O ~/.near/config.json https://s3-us-west-1.amazonaws.com/build.nearprotocol.com/nearcore-deploy/shardnet/config.json
+```
+
+To avoid syncing all the blockchain from the very beginning you could bootstrap your node from a snapshot.
+
+```sh
+sudo apt-get install awscli -y
+
+cd ~/.near
+aws s3 --no-sign-request cp s3://build.openshards.io/stakewars/shardnet/data.tar.gz .  
+tar -xzvf data.tar.gz
+```
+
+Run the node:
+
+```sh
+cd nearcore
+./target/release/neard --home ~/.near run
+```
+
+Even if you used the snapshot, the syncing process could take a while. This means you'll need to keep the ssh connection open. To allow you to close the connection, use the `screen` that allows us to resume the sessions. Check this [article](https://linuxize.com/post/how-to-use-linux-screen/) for more info.
+
+
 
 
