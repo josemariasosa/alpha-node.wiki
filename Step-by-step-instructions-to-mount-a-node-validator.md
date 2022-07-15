@@ -19,4 +19,33 @@ I selected the most popular, CLOUD VPS M, and I paid for 3 months in advance a t
 Ubuntu 20
 ```
 
+# 2. Setting up a User
+
+In order to login to a remote server for the first time I used `ssh`:
+
+```sh
+ssh root@your_server_ip_address
+```
+
+It is a good practice not to use the `root` user for all of the tasks in the server, so I created the `alpha` user following these steps:
+
+```sh
+adduser alpha
+usermod -aG sudo alpha
+```
+
+Then I logged out, and logged back in using the `alpha` user.
+
+```sh
+ssh alpha@your_server_ip_address
+```
+
+All looks great now! For a full tutorial check [this article](https://www.digitalocean.com/community/tutorials/how-to-create-a-new-sudo-enabled-user-on-ubuntu-20-04-quickstart).
+
+Before moving forward, I recommend to update the user's `~/.bashrc` file to personalize the terminal. I like to see whenever I'm in a git repository the branch I'm in, to avoid pushing any undesirable changes.
+
+![image](https://user-images.githubusercontent.com/39598219/179275077-71162d00-3044-451a-bd71-9b97df894788.png)
+
+If you want to see my configurations check my [**bash profile**](https://github.com/josemariasosa/jomtools/blob/master/bash/template/bash_profile_with_git.sh).
+
 
