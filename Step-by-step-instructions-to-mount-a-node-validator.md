@@ -155,6 +155,46 @@ cd nearcore
 
 Even if you used the snapshot, the syncing process could take a while. This means you'll need to keep the ssh connection open. To allow you to close the connection, use the `screen` that allows us to resume the sessions. Check this [article](https://linuxize.com/post/how-to-use-linux-screen/) for more info.
 
+## 5. Create a Wallet and the validators file
 
+Follow the process to create a new wallet, and don't forget to securely store you mnemonic words.
+
+Link to the **Shardnet** wallet: [https://wallet.shardnet.near.org/](https://wallet.shardnet.near.org/).
+
+Check the `validator_key.json`. Run the following command:
+
+```sh
+cat ~/.near/validator_key.json
+```
+
+Note: If a validator_key.json is not present, follow these steps to create one
+
+```sh
+near generate-key <pool_id>
+```
+
+Copy the file generated to shardnet folder: Make sure to replace <pool_id> by your accountId
+
+```sh
+cp ~/.near-credentials/shardnet/YOUR_WALLET.json ~/.near/validator_key.json
+```
+
+Edit “account_id” => xx.factory.shardnet.near, where xx is your PoolName.
+
+Change `private_key` to `secret_key`.
+
+**Note**: The account_id must match the staking pool contract name or you will not be able to sign blocks.
+
+File content must be in the following pattern:
+
+```sh
+{
+  "account_id": "xx.factory.shardnet.near",
+  "public_key": "ed25519:HeaBJ3xLgvZacQWmEctTeUqyfSU4SDEnEwckWxd92W2G",
+  "secret_key": "ed25519:****"
+}
+```
+
+## 5. Create a Wallet and the validators file
 
 
