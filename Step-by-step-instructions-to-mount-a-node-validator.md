@@ -274,3 +274,33 @@ sudo lsof -i -P -n | grep LISTEN
 # neard     310414           alpha   61u  IPv4 2695352      0t0  TCP *:3030 (LISTEN)
 # neard     310414           alpha   62u  IPv4 2694550      0t0  TCP *:24567 (LISTEN)
 ```
+
+## 7. Deploying the Staking Pool Contract
+
+A Staking Pool Contract is being created through a call to a factory contract. Visit the core-contracts if you want to check the [**staking pool factory contract**](https://github.com/near/core-contracts/tree/master/staking-pool-factory). To deploy your contract run:
+
+```sh
+near call factory.shardnet.near create_staking_pool '{"staking_pool_id": "alpha-centauri", "owner_id": "alpha-centauri.shardnet.near", "stake_public_key": "ed25519:CfTtsjwPpPnv6D25qFNfycXq1JmdQVnHqJDSUa9QmDkS", "reward_fee_fraction": {"numerator": 5, "denominator": 100}, "code_hash":"DD428g9eqLL8fWUxv8QSpVFzyHi1Qd16P8ephYCTmMSZ"}' --accountId=alpha-centauri.shardnet.near --amount=30 --gas=300000000000000
+```
+
+Once that command runs successfully, you'll have a contract deployed in the address: `alpha-centauri.factory.shardnet.near`. To deposit and stake funds run:
+
+```sh
+near call alpha-centauri.factory.shardnet.near deposit_and_stake --amount 1900 --accountId alpha-centauri.shardnet.near --gas=300000000000000
+```
+
+The amount is in NEAR. To get all the functions you can call on your staking pool contract, review the [**core-contract documentation**](https://github.com/near/core-contracts/tree/master/staking-pool).
+
+## 8. Managing the PING Command
+
+You need to run the following command, at least 1 time every epoch.
+
+```sh
+near call alpha-centauri.factory.shardnet.near ping '{}' --accountId alpha-centauri.shardnet.nea --gas=300000000000000
+```
+
+
+
+
+
+
