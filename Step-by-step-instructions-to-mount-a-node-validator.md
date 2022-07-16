@@ -187,7 +187,7 @@ Change `private_key` to `secret_key`.
 
 File content must be in the following pattern:
 
-```sh
+```py
 {
   "account_id": "xx.factory.shardnet.near",
   "public_key": "ed25519:HeaBJ3xLgvZacQWmEctTeUqyfSU4SDEnEwckWxd92W2G",
@@ -195,6 +195,82 @@ File content must be in the following pattern:
 }
 ```
 
-## 5. Create a Wallet and the validators file
+## 6. Keep the Node Running
 
+### 6.1 Using the NEARd Daemon Service
 
+First, make sure the process is not running in your server. Then, submit the new service creating a new file in `systemd`.
+
+```sh
+sudo vi /etc/systemd/system/neard.service
+```
+
+Paste the following text. Then, to save and exit of `vi` type `:wq`. **Don't forget to change `alpha` for your own user.**
+
+```
+[Unit]
+Description=NEARd Daemon Service
+
+[Service]
+Type=simple
+User=alpha
+#Group=near
+WorkingDirectory=/home/alpha/.near
+ExecStart=/home/alpha/nearcore/target/release/neard run
+Restart=on-failure
+RestartSec=30
+KillSignal=SIGINT
+TimeoutStopSec=45
+KillMode=mixed
+
+[Install]
+WantedBy=multi-user.target
+```
+
+Run the following commands to enable/disable and to start/stop the service. You could also view the status of the service:
+
+```sh
+sudo systemctl enable neard
+sudo systemctl disable neard
+
+sudo systemctl start neard
+sudo systemctl stop neard
+sudo systemctl reload neard
+
+sudo systemctl status neard
+```
+
+### 6.2 Open the Service Logs
+
+To watch the logs run the command:
+
+```sh
+sudo journalctl -n 100 -f -u neard
+```
+
+Make log output in pretty print using the `ccze` program:
+
+```sh
+sudo apt install ccze
+
+sudo journalctl -n 100 -f -u neard | ccze -A
+```
+
+### 6.3 Confirm that your Node is Properly Running
+
+First, request the `sync_info` of your service.
+
+```sh
+sudo apt install curl jq
+
+curl -s http://127.0.0.1:3030/status | jq .sync_info
+```
+
+Then, make sure that your node is listening to other nodes using the correct ports: `3030` and `24567`.
+
+```sh
+sudo lsof -i -P -n | grep LISTEN
+
+# neard     310414           alpha   61u  IPv4 2695352      0t0  TCP *:3030 (LISTEN)
+# neard     310414           alpha   62u  IPv4 2694550      0t0  TCP *:24567 (LISTEN)
+```
